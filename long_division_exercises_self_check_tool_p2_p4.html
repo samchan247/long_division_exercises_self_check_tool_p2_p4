@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Long Division Exercises & Self-Check Tool (Primary 2–4)</title>
+  <!-- Google Fonts: Fredoka & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- MathJax 3 for MathType / LaTeX Mathematical Notation -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: {
+        fontCache: 'global'
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Fredoka', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Hide number input spinners */
+    input[type=text]::-webkit-inner-spin-button,
+    input[type=text]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .digit-cell {
+      transition: all 0.15s ease;
+    }
+    .digit-cell:focus {
+      transform: scale(1.06);
+      z-index: 20;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header & Navigation -->
+  <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- App Title & Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md shrink-0">
+          <!-- Inline SVG Checkmark + Division Emblem -->
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="6" r="1.4" fill="currentColor" />
+            <line x1="3" y1="11" x2="13" y2="11" />
+            <circle cx="8" cy="16" r="1.4" fill="currentColor" />
+            <polyline points="14 16 17 19 22 12" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="app-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800 tracking-tight leading-none">
+            Long Division Practice & Self-Check
+          </h1>
+          <p id="app-subtitle" class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+            Primary 2 – Primary 4 Interactive Exercises & 5-Question Quiz
+          </p>
+        </div>
+      </div>
+
+      <!-- Grade Level Selector, Mode Toggle & CHI/ENG Button -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Grade Pills -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Grade Level">
+          <button id="btn-grade-P2" onclick="setGrade('P2')" class="grade-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm">
+            Primary 2
+          </button>
+          <button id="btn-grade-P3" onclick="setGrade('P3')" class="grade-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            Primary 3
+          </button>
+          <button id="btn-grade-P4" onclick="setGrade('P4')" class="grade-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            Primary 4
+          </button>
+          <button id="btn-grade-MIX" onclick="setGrade('MIX')" class="grade-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+            Mixed
+          </button>
+        </div>
+
+        <!-- Activity Mode Toggle -->
+        <div class="inline-flex rounded-xl bg-indigo-50 p-1 border border-indigo-200" role="group" aria-label="Activity Mode">
+          <button id="btn-activity-PRACTICE" onclick="setActivityMode('PRACTICE')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+            Free Practice
+          </button>
+          <button id="btn-activity-QUIZ" onclick="setActivityMode('QUIZ')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-indigo-800 hover:bg-indigo-100 flex items-center gap-1.5">
+            <span id="quiz-mode-label">5-Question Quiz</span>
+          </button>
+        </div>
+
+        <!-- CHI / ENG Bilingual Toggle Button -->
+        <button id="btn-lang-toggle" onclick="toggleLanguage()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-sm border border-slate-700 transition flex items-center gap-1.5" title="Switch Language / 切換語言">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span id="lang-toggle-label">中 / ENG</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sub-bar: Scoreboard, Streak, & New Exercise Generator -->
+  <section class="bg-white border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Left: Level Description & Quiz Progress -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="level-tag" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">
+          P2: 2-Digit ÷ 1-Digit
+        </span>
+
+        <!-- Quiz Progress Dots (Only visible in QUIZ mode) -->
+        <div id="quiz-progress-bar" class="hidden flex items-center gap-1.5 bg-indigo-50 px-3 py-1 rounded-xl border border-indigo-200">
+          <span id="quiz-bar-label" class="text-xs font-bold text-indigo-900 mr-1">Quiz:</span>
+          <div id="quiz-dots" class="flex items-center gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Right: Stats Pills + New Problem Button -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Score Pill -->
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-bold">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#f59e0b" stroke="#d97706" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span><span id="score-label">Score</span>: <span id="stat-score">0</span></span>
+        </div>
+
+        <!-- Streak Pill -->
+        <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-bold">
+          <span><span id="streak-label">Streak</span>: <span id="stat-streak">0</span></span>
+        </div>
+
+        <!-- Generate New Exercise Button -->
+        <button id="btn-new-problem" onclick="generateNewExercise()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          <span id="new-problem-label">New Exercise</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Interactive Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- LEFT COLUMN (7 cols): Interactive Long-Division Worksheet Grid -->
+    <div class="lg:col-span-7 flex flex-col gap-4">
+
+      <!-- Problem Statement & Self-Check Mode Selector Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span id="solve-check-label" class="text-xs font-bold uppercase tracking-wider text-slate-400">Solve & Self-Check</span>
+          <div id="problem-display-math" class="text-xl sm:text-2xl font-bold text-slate-800 mt-0.5">
+            <!-- MathJax Problem Header -->
+          </div>
+        </div>
+
+        <!-- Check Mode Selector -->
+        <div class="flex flex-col sm:items-end gap-1">
+          <span id="checkstyle-caption" class="text-[11px] font-semibold text-slate-500">Self-Check Style:</span>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <button id="btn-checkstyle-STEP" onclick="setCheckStyle('STEP')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white text-emerald-700 shadow-sm">
+              Step-by-Step Check
+            </button>
+            <button id="btn-checkstyle-ALL" onclick="setCheckStyle('ALL')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900">
+              Full Worksheet Check
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive SVG + Input Grid Worksheet -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <!-- Place Value Legend Header -->
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="type-digit-hint" class="font-semibold text-slate-500">Type 1 digit per box:</span>
+          <div class="flex flex-wrap items-center gap-3 font-semibold">
+            <span class="inline-flex items-center gap-1 text-rose-700"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span id="legend-th">Th</span></span>
+            <span class="inline-flex items-center gap-1 text-amber-700"><span class="w-2 h-2 rounded-full bg-amber-500"></span><span id="legend-h">H</span></span>
+            <span class="inline-flex items-center gap-1 text-emerald-700"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span id="legend-t">T</span></span>
+            <span class="inline-flex items-center gap-1 text-blue-700"><span class="w-2 h-2 rounded-full bg-blue-500"></span><span id="legend-o">O</span></span>
+          </div>
+        </div>
+
+        <!-- Interactive Long Division Canvas Container -->
+        <div class="p-4 sm:p-6 flex items-center justify-center bg-gradient-to-b from-white to-slate-50/60 overflow-x-auto">
+          <div id="worksheet-stage" class="relative select-none">
+            <!-- Inline SVG Background + Positioned HTML Inputs Rendered Here -->
+          </div>
+        </div>
+
+        <!-- Action Toolbar: Check Step / Check All / Hint / Clear -->
+        <div class="bg-slate-50 border-t border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-clear-boxes" onclick="clearCurrentInputs()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold shadow-sm transition">
+              Clear Boxes
+            </button>
+            <button onclick="requestHint()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span id="btn-hint-label">Hint</span>
+            </button>
+            <button id="btn-show-solution" onclick="revealSolution()" class="px-3 py-2 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold transition">
+              Show Solution
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-check-step" onclick="checkCurrentStep()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              Check Step ✓
+            </button>
+            <button id="btn-check-all" onclick="checkFullWorksheet()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              Check All ✓
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Summary Report Card (Shown at the end of a 5-Question Quiz) -->
+      <div id="quiz-summary-card" class="hidden bg-white rounded-2xl border-2 border-indigo-300 p-5 shadow-md animate-pop">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="quiz-summary-title" class="font-display text-xl font-bold text-indigo-950">
+            5-Question Self-Check Quiz Report
+          </h3>
+          <span id="quiz-final-badge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
+            5 / 5 Mastered
+          </span>
+        </div>
+        <div id="quiz-report-list" class="space-y-2 mb-4 text-sm">
+          <!-- Populated dynamically -->
+        </div>
+        <button id="btn-restart-quiz-report" onclick="startNewQuiz()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">
+          Start Another 5-Question Quiz
+        </button>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN (5 cols): Self-Check Feedback + Visual SVG Proof + Times Table Helper -->
+    <div class="lg:col-span-5 flex flex-col gap-4">
+
+      <!-- Self-Check Coach & Feedback Card -->
+      <div id="coach-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span id="coach-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800">
+            Step Guide
+          </span>
+          <span id="dmsb-tag" class="text-xs font-bold text-slate-500">
+            D → M → S → B
+          </span>
+        </div>
+        <h2 id="coach-title" class="font-display text-lg font-bold text-slate-800 mb-1.5">
+          Fill in the highlighted boxes!
+        </h2>
+        <div id="coach-message" class="text-sm text-slate-700 leading-relaxed space-y-2">
+          <!-- MathJax feedback & step prompt -->
+        </div>
+
+        <!-- Next Exercise CTA Button (Appears once problem is solved) -->
+        <div id="next-cta-wrapper" class="hidden mt-4 pt-3 border-t border-slate-100">
+          <button id="btn-next-exercise" onclick="handleNextAfterSolve()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <span id="next-cta-label">Next Exercise →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Visual SVG Verification & Place-Value Grouping Diagram -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-display text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+            <span id="visual-proof-heading">Visual Grouping & Check (SVG)</span>
+          </h3>
+          <span id="live-model-tag" class="text-[11px] font-semibold text-slate-400">Live Model</span>
+        </div>
+        <div id="svg-visual-proof" class="bg-slate-50 rounded-xl border border-slate-200/80 p-3 flex items-center justify-center min-h-[155px]">
+          <!-- Dynamic SVG rendered here -->
+        </div>
+      </div>
+
+      <!-- Collapsible Times Table Helper -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <button onclick="toggleTimesTable()" class="w-full flex items-center justify-between text-left">
+          <span class="font-display text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span id="helper-heading">Times Table Helper</span>
+          </span>
+          <span id="helper-toggle-text" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">
+            Hide
+          </span>
+        </button>
+        <div id="helper-body" class="mt-3">
+          <div id="times-table-grid" class="grid grid-cols-3 gap-1.5 text-xs sm:text-sm">
+            <!-- Populated with MathJax 1x to 9x facts -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    /*************************************************************************
+     * 0. BILINGUAL DICTIONARY (TRADITIONAL CHINESE & ENGLISH)
+     *************************************************************************/
+    const I18N = {
+      EN: {
+        appTitle: 'Long Division Practice & Self-Check',
+        appSubtitle: 'Primary 2 – Primary 4 Interactive Exercises & 5-Question Quiz',
+        gradeP2: 'Primary 2',
+        gradeP3: 'Primary 3',
+        gradeP4: 'Primary 4',
+        gradeMIX: 'Mixed',
+        freePractice: 'Free Practice',
+        quizMode: '5-Question Quiz',
+        quizBarLabel: 'Quiz:',
+        score: 'Score',
+        streak: 'Streak',
+        newExercise: 'New Exercise',
+        restartQuiz: 'Restart Quiz',
+        solveCheck: 'Solve & Self-Check',
+        checkStyleCaption: 'Self-Check Style:',
+        stepCheck: 'Step-by-Step Check',
+        allCheck: 'Full Worksheet Check',
+        typeDigitHint: 'Type 1 digit per box:',
+        clearBoxes: 'Clear Boxes',
+        hint: 'Hint',
+        showSolution: 'Show Solution',
+        checkStepBtn: 'Check Step ✓',
+        checkAllBtn: 'Check All ✓',
+        visualProofHeading: 'Visual Grouping & Check (SVG)',
+        liveModel: 'Live Model',
+        helperHide: 'Hide',
+        helperShow: 'Show',
+        helperTitle: (d) => `Times Table Helper (×${d})`,
+        quizSummaryTitle: '5-Question Self-Check Quiz Report',
+        restartQuizBtn: 'Start Another 5-Question Quiz',
+        masteredBadge: (m) => `${m} / 5 First-Try Mastery`,
+        masteredTag: 'Mastered ★',
+        reviewTag: 'Needs Review',
+        gradeTags: {
+          P2: 'P2: 2-Digit ÷ 1-Digit (Starter & Simple Remainders)',
+          P3: 'P3: Regrouping & 3-Digit ÷ 1-Digit',
+          P4: 'P4: 4-Digit & 2-Digit Divisors',
+          MIX: 'Mixed P2–P4 Challenge Set'
+        },
+        places: {
+          O: { name: 'Ones', short: 'O' },
+          T: { name: 'Tens', short: 'T' },
+          H: { name: 'Hundreds', short: 'H' },
+          Th: { name: 'Thousands', short: 'Th' },
+          Remainder: { name: 'Remainder', short: 'R' }
+        },
+        phases: {
+          D: 'Divide',
+          M: 'Multiply',
+          S: 'Subtract',
+          B: 'Bring Down'
+        },
+        dmsbFlow: 'D → M → S → B',
+        stepOf: (cur, tot) => `Step ${cur} of ${tot}`,
+        phaseStep: (p, name) => `Phase ${p}: ${name}`,
+        fullWorksheetBadge: 'Full Worksheet',
+        selfCheckModeTag: 'Self-Check Mode',
+        solveWholeTitle: 'Solve the Whole Problem',
+        solveWholePrompt: 'Fill in all boxes of the long division grid, then click <strong>Check All ✓</strong>.',
+        promptD: (d, w, place) => `<strong>Step D (Divide):</strong> How many groups of $${d}$ fit into $${w}$? Enter the digit in the <strong>${place}</strong> box on top.`,
+        hint1D: (d, w) => `Find the largest multiple of $${d}$ that is $\\le ${w}$.`,
+        hint2D: (d, q, p) => `Check the Times Table Helper: $${d} \\times ${q} = ${p}$, so write $\\mathbf{${q}}$ on top.`,
+        promptM: (q, d, w) => `<strong>Step M (Multiply):</strong> Multiply $${q} \\times ${d}$ and enter the product underneath $${w}$.`,
+        hint1M: (q, d) => `Multiply the quotient digit you just wrote ($${q}$) by the divisor ($${d}$).`,
+        hint2M: (q, d, p) => `$${q} \\times ${d} = \\mathbf{${p}}$. Enter $${p}$ in the green boxes.`,
+        promptS: (w, p) => `<strong>Step S (Subtract):</strong> Subtract $${w} - ${p}$ and write what is left over.`,
+        hint1S: (w, p, d) => `Compute $${w} - ${p}$. Your answer must be smaller than $${d}$.`,
+        hint2S: (w, p, r) => `$${w} - ${p} = \\mathbf{${r}}$. Enter $${r}$ in the highlighted box.`,
+        promptB: (place, r) => `<strong>Step B (Bring Down):</strong> Bring down the <strong>${place}</strong> digit from the dividend to stand next to $${r}$.`,
+        hint1B: (place, div) => `Follow the purple dashed arrow straight down from the ${place} column of $${div}$.`,
+        hint2B: (digit, newW) => `Bring down $\\mathbf{${digit}}$ to form the new working number $${newW}$.`,
+        promptFinalR: (rem) => ` Also record the final remainder $\\mathbf{${rem}}$ in the <strong>R</strong> box at the top right!`,
+        stepSuccessBanner: 'Spot on! Now let\'s do the next step:',
+        stepSuccessBadge: 'Great Step!',
+        warnBadge: 'Missing Digits',
+        warnTitle: 'Complete All Highlighted Boxes',
+        warnMsg: (phaseName) => `Please fill in all highlighted boxes for <strong>${phaseName}</strong> before checking.`,
+        errBadge: 'Check Again',
+        errTitle: 'Let’s Fix the Red Boxes',
+        allProgressMsg: (cor, tot) => `<p>You got <strong>${cor} out of ${tot}</strong> boxes right!</p>`,
+        allEmptyMsg: '<p>Make sure every box (including work rows and remainders) is filled in.</p>',
+        errD: (w, d) => `Check your <strong>Divide</strong> digit for $${w} \\div ${d}$. How many groups of $${d}$ fit into $${w}$ without going over?`,
+        errM: (q, d) => `Check your <strong>Multiply</strong> row: multiply the quotient digit $${q} \\times ${d}$.`,
+        errS: (w, p, d) => `Check your <strong>Subtract</strong> row: compute $${w} - ${p}$. Remember, what is left must be smaller than $${d}$!`,
+        errB: (div, r) => `Check your <strong>Bring Down</strong> box: bring the next digit straight down from $${div}$ to stand beside $${r}$.`,
+        errGeneric: 'Double-check the boxes highlighted in red and try again!',
+        hintBadge: 'Smart Hint',
+        hintTitle: 'Here is a Clue!',
+        hintHeader: (phaseName) => `Hint (${phaseName}):`,
+        solvedBadge: 'Completed ✓',
+        verifiedTag: 'Verified',
+        solvedTitle: 'Problem Solved!',
+        solvedBody: 'Excellent work! Every step is verified and correct!',
+        verifyExact: (div, d, q) => `$$${div} \\div ${d} = \\mathbf{${q}}$$ <p class="text-xs text-slate-600">Verification: $${d} \\times ${q} = ${div}$</p>`,
+        verifyRem: (div, d, q, r) => `$$${div} \\div ${d} = \\mathbf{${q}\\text{ R }${r}}$$ <p class="text-xs text-slate-600">Verification: $(${d} \\times ${q}) + ${r} = ${div}$</p>`,
+        nextQuizQ: 'Next Quiz Question →',
+        viewQuizReport: 'View Quiz Summary Report →',
+        nextExerciseBtn: 'Next Exercise →',
+        svgBreakdownTitle: (div, d) => `Dividend Breakdown: ${div} (Divide into groups of ${d})`,
+        svgProofTitle: (d, q, r, div) => `Proof: ${d} groups of ${q}${r > 0 ? ` + ${r} remainder` : ''} = ${div}`,
+        svgGrp: (n) => `Grp ${n}`,
+        svgRem: 'Rem'
+      },
+      CHI: {
+        appTitle: '長除法練習與自我檢測工具',
+        appSubtitle: '小二至小四互動練習及五題小測驗',
+        gradeP2: '小二 (P2)',
+        gradeP3: '小三 (P3)',
+        gradeP4: '小四 (P4)',
+        gradeMIX: '混合題型',
+        freePractice: '自由練習',
+        quizMode: '五題小測驗',
+        quizBarLabel: '測驗進度：',
+        score: '得分',
+        streak: '連勝',
+        newExercise: '下一題新練習',
+        restartQuiz: '重新開始測驗',
+        solveCheck: '計算與自我核對',
+        checkStyleCaption: '核對模式：',
+        stepCheck: '逐步核對',
+        allCheck: '全題核對',
+        typeDigitHint: '每格輸入 1 個數字：',
+        clearBoxes: '清除空格',
+        hint: '提示',
+        showSolution: '顯示答案',
+        checkStepBtn: '核對此步 ✓',
+        checkAllBtn: '核對全題 ✓',
+        visualProofHeading: '圖像分組與驗算 (SVG)',
+        liveModel: '即時圖像',
+        helperHide: '隱藏',
+        helperShow: '顯示',
+        helperTitle: (d) => `乘法表小幫手 (×${d})`,
+        quizSummaryTitle: '五題自我檢測小測驗報告',
+        restartQuizBtn: '再做一次五題小測驗',
+        masteredBadge: (m) => `${m} / 5 題一次答對`,
+        masteredTag: '完全掌握 ★',
+        reviewTag: '建議重溫',
+        gradeTags: {
+          P2: '小二：兩位數 ÷ 一位數（基礎及簡單餘數）',
+          P3: '小三：退位及三位數 ÷ 一位數',
+          P4: '小四：四位數及兩位數除數',
+          MIX: '小二至小四綜合挑戰題'
+        },
+        places: {
+          O: { name: '個位', short: '個' },
+          T: { name: '十位', short: '十' },
+          H: { name: '百位', short: '百' },
+          Th: { name: '千位', short: '千' },
+          Remainder: { name: '餘數', short: '餘' }
+        },
+        phases: {
+          D: '除',
+          M: '乘',
+          S: '減',
+          B: '拉下來'
+        },
+        dmsbFlow: '除 → 乘 → 減 → 拉下來',
+        stepOf: (cur, tot) => `第 ${cur} 步（共 ${tot} 步）`,
+        phaseStep: (p, name) => `步驟（${name}）`,
+        fullWorksheetBadge: '全題作答',
+        selfCheckModeTag: '自我核對模式',
+        solveWholeTitle: '完成整道長除法直式',
+        solveWholePrompt: '請填寫長除法直式中的所有方格，完成後按「<strong>核對全題 ✓</strong>」。',
+        promptD: (d, w, place) => `<strong>第一步（除）：</strong> $${w}$ 裡面有多少組 $${d}$？請在頂部的「<strong>${place}</strong>」方格輸入商數。`,
+        hint1D: (d, w) => `找出不超過 $${w}$ 的最大 $${d}$ 的倍數。`,
+        hint2D: (d, q, p) => `查看乘法表小幫手：$${d} \\times ${q} = ${p}$，所以在頂部寫上 $\\mathbf{${q}}$。`,
+        promptM: (q, d, w) => `<strong>第二步（乘）：</strong> 計算 $${q} \\times ${d}$，並把積寫在 $${w}$ 的下方。`,
+        hint1M: (q, d) => `把剛才寫在頂部的商數（$${q}$）乘以除數（$${d}$）。`,
+        hint2M: (q, d, p) => `$${q} \\times ${d} = \\mathbf{${p}}$。請在綠色方格中輸入 $${p}$。`,
+        promptS: (w, p) => `<strong>第三步（減）：</strong> 計算 $${w} - ${p}$，寫出餘下的數。`,
+        hint1S: (w, p, d) => `計算 $${w} - ${p}$。減出的結果必須比除數 $${d}$ 小。`,
+        hint2S: (w, p, r) => `$${w} - ${p} = \\mathbf{${r}}$。請在提示方格中輸入 $${r}$。`,
+        promptB: (place, r) => `<strong>第四步（拉下來）：</strong> 把被除數「<strong>${place}</strong>」的數字拉下來，寫在 $${r}$ 的旁邊。`,
+        hint1B: (place, div) => `沿著紫色虛線箭頭，把 $${div}$ 中${place}的數字直接拉下來。`,
+        hint2B: (digit, newW) => `把 $\\mathbf{${digit}}$ 拉下來，組成新的被除數 $${newW}$。`,
+        promptFinalR: (rem) => ` 同時把最後的餘數 $\\mathbf{${rem}}$ 填在右上角的「<strong>餘</strong>」方格內！`,
+        stepSuccessBanner: '答對了！現在進行下一步：',
+        stepSuccessBadge: '做得好！',
+        warnBadge: '尚有空格',
+        warnTitle: '請填寫所有提示方格',
+        warnMsg: (phaseName) => `核對前，請先填妥「<strong>${phaseName}</strong>」步驟的所有亮起方格。`,
+        errBadge: '再試一次',
+        errTitle: '讓我們修正紅色方格',
+        allProgressMsg: (cor, tot) => `<p>你答對了 <strong>${tot} 格中的 ${cor} 格</strong>！</p>`,
+        allEmptyMsg: '<p>請確保所有方格（包括計算過程及餘數格）均已填寫。</p>',
+        errD: (w, d) => `請檢查 $${w} \\div ${d}$ 的<strong>商數（除）</strong>：$${w}$ 最多可分成多少組 $${d}$？`,
+        errM: (q, d) => `請檢查<strong>乘積（乘）</strong>那一行：計算 $${q} \\times ${d}$。`,
+        errS: (w, p, d) => `請檢查<strong>相減（減）</strong>那一行：計算 $${w} - ${p}$。記住，餘下的數必須小於 $${d}$！`,
+        errB: (div, r) => `請檢查<strong>拉下來</strong>的方格：把 $${div}$ 的下一位數字直接拉下來放在 $${r}$ 旁邊。`,
+        errGeneric: '請再仔細檢查紅色方框內的數字並重試！',
+        hintBadge: '智能提示',
+        hintTitle: '給你一個小提示！',
+        hintHeader: (phaseName) => `提示（${phaseName}）：`,
+        solvedBadge: '已完成 ✓',
+        verifiedTag: '已驗算',
+        solvedTitle: '太棒了！計算完成！',
+        solvedBody: '做得非常好！每一個步驟都完全正確！',
+        verifyExact: (div, d, q) => `$$${div} \\div ${d} = \\mathbf{${q}}$$ <p class="text-xs text-slate-600">驗算：$${d} \\times ${q} = ${div}$</p>`,
+        verifyRem: (div, d, q, r) => `$$${div} \\div ${d} = \\mathbf{${q}\\text{ 餘 }${r}}$$ <p class="text-xs text-slate-600">驗算：$(${d} \\times ${q}) + ${r} = ${div}$</p>`,
+        nextQuizQ: '下一題測驗 →',
+        viewQuizReport: '查看測驗總結報告 →',
+        nextExerciseBtn: '下一題練習 →',
+        svgBreakdownTitle: (div, d) => `被除數分解：${div}（每 ${d} 個分成一組）`,
+        svgProofTitle: (d, q, r, div) => `驗算圖像：${d} 組，每組 ${q}${r > 0 ? ` + 餘數 ${r}` : ''} = ${div}`,
+        svgGrp: (n) => `第${n}組`,
+        svgRem: '餘數'
+      }
+    };
+
+    /*************************************************************************
+     * 1. CURRICULUM EXERCISE GENERATORS (PRIMARY 2 TO PRIMARY 4)
+     *************************************************************************/
+    const GRADE_INFO = {
+      P2: {
+        generate() {
+          const divisor = randInt(2, 5);
+          const withRemainder = Math.random() < 0.45;
+          const tensQ = randInt(1, Math.floor(9 / divisor));
+          const onesQ = randInt(1, Math.floor(9 / divisor));
+          const rem = withRemainder ? randInt(1, divisor - 1) : 0;
+          const dividend = (tensQ * 10 + onesQ) * divisor + rem;
+          return { dividend, divisor };
+        }
+      },
+      P3: {
+        generate() {
+          const divisor = randInt(3, 8);
+          const subtype = randInt(1, 3);
+          if (subtype === 1) {
+            const q = randInt(14, Math.floor(98 / divisor));
+            const rem = Math.random() < 0.5 ? randInt(1, divisor - 1) : 0;
+            return { dividend: q * divisor + rem, divisor };
+          } else if (subtype === 2) {
+            const h = randInt(1, Math.floor(8 / divisor));
+            const o = randInt(1, Math.floor(9 / divisor));
+            const rem = Math.random() < 0.5 ? randInt(1, divisor - 1) : 0;
+            const q = h * 100 + o;
+            return { dividend: q * divisor + rem, divisor };
+          } else {
+            const dividend = randInt(112, 695);
+            return { dividend, divisor };
+          }
+        }
+      },
+      P4: {
+        generate() {
+          const subtype = randInt(1, 3);
+          if (subtype === 1) {
+            const divisor = randInt(4, 9);
+            const q = randInt(1, Math.floor(8 / divisor)) * 1000 + randInt(1, 9) * 10 + randInt(1, 9);
+            const rem = Math.random() < 0.5 ? randInt(1, divisor - 1) : 0;
+            return { dividend: q * divisor + rem, divisor };
+          } else if (subtype === 2) {
+            const friendlyDivisors = [11, 12, 14, 15, 16, 20, 25];
+            const divisor = friendlyDivisors[randInt(0, friendlyDivisors.length - 1)];
+            const q = randInt(12, 38);
+            const rem = Math.random() < 0.4 ? randInt(1, divisor - 1) : 0;
+            return { dividend: q * divisor + rem, divisor };
+          } else {
+            const friendlyDivisors = [12, 15, 16, 24, 25, 32];
+            const divisor = friendlyDivisors[randInt(0, friendlyDivisors.length - 1)];
+            const q = randInt(42, 125);
+            const rem = Math.random() < 0.5 ? randInt(1, divisor - 1) : 0;
+            return { dividend: q * divisor + rem, divisor };
+          }
+        }
+      },
+      MIX: {
+        generate() {
+          const levels = ['P2', 'P3', 'P4'];
+          const pick = levels[randInt(0, 2)];
+          return GRADE_INFO[pick].generate();
+        }
+      }
+    };
+
+    const PLACE_META = [
+      { key: 'O', color: '#2563eb', bg: '#eff6ff', border: '#bfdbfe' },
+      { key: 'T', color: '#059669', bg: '#ecfdf5', border: '#a7f3d0' },
+      { key: 'H', color: '#d97706', bg: '#fffbeb', border: '#fde68a' },
+      { key: 'Th', color: '#e11d48', bg: '#fff1f2', border: '#fecdd3' }
+    ];
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function t() {
+      return I18N[state.lang];
+    }
+
+    /*************************************************************************
+     * 2. APPLICATION STATE
+     *************************************************************************/
+    let state = {
+      lang: 'EN',               // 'EN' | 'CHI'
+      grade: 'P2',
+      activityMode: 'PRACTICE', // 'PRACTICE' | 'QUIZ'
+      checkStyle: 'STEP',       // 'STEP' | 'ALL'
+      dividend: 48,
+      divisor: 2,
+      blueprint: null,
+      userValues: {},
+      cellStatus: {},
+      activeStepIdx: 0,
+      solved: false,
+      hintLevel: 0,
+      score: 0,
+      streak: 0,
+      helperOpen: true,
+      coachStatus: 'PROMPT',
+      coachExtraHtml: '',
+      quizQuestions: [],
+      quizIndex: 0,
+      quizResults: []
+    };
+
+    /*************************************************************************
+     * 3. LONG DIVISION BLUEPRINT BUILDER (CELLS + DMSB STEPS)
+     *************************************************************************/
+    function buildDivisionBlueprint(dividend, divisor) {
+      const digits = String(dividend).split('').map(Number);
+      const n = digits.length;
+
+      let startIndex = 0;
+      let lead = digits[0];
+      while (lead < divisor && startIndex < n - 1) {
+        startIndex++;
+        lead = lead * 10 + digits[startIndex];
+      }
+
+      let workingVal = 0;
+      for (let i = 0; i <= startIndex; i++) {
+        workingVal = workingVal * 10 + digits[i];
+      }
+
+      const cells = [];
+      const rows = [];
+      const steps = [];
+
+      for (let col = startIndex; col < n; col++) {
+        const placeIdx = n - 1 - col;
+        const placeInfo = PLACE_META[placeIdx] || PLACE_META[0];
+        const qDigit = Math.floor(workingVal / divisor);
+        const product = qDigit * divisor;
+        const remainder = workingVal - product;
+
+        // --- STEP D: Quotient digit above `col` ---
+        const dStepIdx = steps.length;
+        const qCellId = `q_${col}`;
+        cells.push({
+          id: qCellId,
+          kind: 'quotient',
+          row: -1,
+          col,
+          expected: String(qDigit),
+          stepIdx: dStepIdx,
+          placeKey: placeInfo.key
+        });
+        steps.push({
+          phase: 'D',
+          workingVal,
+          qDigit,
+          product,
+          remainder,
+          placeKey: placeInfo.key,
+          cellIds: [qCellId]
+        });
+
+        // --- STEP M: Product row ---
+        const mStepIdx = steps.length;
+        const prodStr = String(product);
+        const prodStartCol = col - prodStr.length + 1;
+        const prodRowIdx = rows.length;
+        rows.push({
+          type: 'product',
+          endCol: col,
+          len: prodStr.length,
+          showMinus: true,
+          showLine: true
+        });
+        const mCellIds = [];
+        for (let k = 0; k < prodStr.length; k++) {
+          const c = prodStartCol + k;
+          const id = `r_${prodRowIdx}_c_${c}`;
+          mCellIds.push(id);
+          cells.push({
+            id,
+            kind: 'product',
+            row: prodRowIdx,
+            col: c,
+            expected: prodStr[k],
+            stepIdx: mStepIdx,
+            placeKey: placeInfo.key
+          });
+        }
+        steps.push({
+          phase: 'M',
+          workingVal,
+          qDigit,
+          product,
+          remainder,
+          placeKey: placeInfo.key,
+          cellIds: mCellIds
+        });
+
+        // --- STEP S: Remainder / Subtraction row ---
+        const sStepIdx = steps.length;
+        const remStr = String(remainder);
+        const remStartCol = col - remStr.length + 1;
+        const remRowIdx = rows.length;
+        const hasNextDigit = col < n - 1;
+
+        rows.push({
+          type: hasNextDigit ? 'remainderWithBringDown' : 'finalRemainder',
+          endCol: hasNextDigit ? col + 1 : col,
+          remLen: remStr.length,
+          hasNextDigit,
+          showMinus: false,
+          showLine: false
+        });
+
+        const sCellIds = [];
+        for (let k = 0; k < remStr.length; k++) {
+          const c = remStartCol + k;
+          const id = `r_${remRowIdx}_c_${c}`;
+          sCellIds.push(id);
+          cells.push({
+            id,
+            kind: 'remainder',
+            row: remRowIdx,
+            col: c,
+            expected: remStr[k],
+            stepIdx: sStepIdx,
+            placeKey: placeInfo.key
+          });
+        }
+        steps.push({
+          phase: 'S',
+          workingVal,
+          qDigit,
+          product,
+          remainder,
+          placeKey: placeInfo.key,
+          cellIds: sCellIds
+        });
+
+        // --- STEP B: Bring Down next digit (if any) ---
+        if (hasNextDigit) {
+          const bStepIdx = steps.length;
+          const nextCol = col + 1;
+          const nextDigit = digits[nextCol];
+          const nextPlaceInfo = PLACE_META[n - 1 - nextCol] || PLACE_META[0];
+          const bCellId = `r_${remRowIdx}_c_${nextCol}`;
+
+          cells.push({
+            id: bCellId,
+            kind: 'bringDown',
+            row: remRowIdx,
+            col: nextCol,
+            expected: String(nextDigit),
+            stepIdx: bStepIdx,
+            placeKey: nextPlaceInfo.key,
+            bringDownFromCol: nextCol,
+            bringDownRowIdx: remRowIdx
+          });
+
+          const newWorkingVal = remainder * 10 + nextDigit;
+          steps.push({
+            phase: 'B',
+            workingVal: newWorkingVal,
+            prevRemainder: remainder,
+            broughtDigit: nextDigit,
+            qDigit,
+            product,
+            remainder,
+            placeKey: nextPlaceInfo.key,
+            cellIds: [bCellId],
+            bringDownFromCol: nextCol,
+            bringDownRowIdx: remRowIdx
+          });
+
+          workingVal = newWorkingVal;
+        }
+      }
+
+      // Final Remainder box (`R` / `餘`) next to quotient if final remainder > 0
+      const finalRem = dividend % divisor;
+      if (finalRem > 0) {
+        const lastStepIdx = steps.length - 1;
+        const rBoxId = 'final_R';
+        cells.push({
+          id: rBoxId,
+          kind: 'finalR',
+          row: -1,
+          col: n,
+          expected: String(finalRem),
+          stepIdx: lastStepIdx,
+          placeKey: 'Remainder'
+        });
+        steps[lastStepIdx].cellIds.push(rBoxId);
+        steps[lastStepIdx].includesFinalR = true;
+      }
+
+      return {
+        dividend,
+        divisor,
+        digits,
+        n,
+        startIndex,
+        finalRem,
+        quotient: Math.floor(dividend / divisor),
+        cells,
+        rows,
+        steps
+      };
+    }
+
+    function getStepDynamicCopy(step) {
+      const lang = t();
+      const d = state.divisor;
+      const div = state.dividend;
+      const placeName = lang.places[step.placeKey]?.name || '';
+      let prompt = '';
+      let hint1 = '';
+      let hint2 = '';
+
+      if (step.phase === 'D') {
+        prompt = lang.promptD(d, step.workingVal, placeName);
+        hint1 = lang.hint1D(d, step.workingVal);
+        hint2 = lang.hint2D(d, step.qDigit, step.product);
+      } else if (step.phase === 'M') {
+        prompt = lang.promptM(step.qDigit, d, step.workingVal);
+        hint1 = lang.hint1M(step.qDigit, d);
+        hint2 = lang.hint2M(step.qDigit, d, step.product);
+      } else if (step.phase === 'S') {
+        prompt = lang.promptS(step.workingVal, step.product);
+        hint1 = lang.hint1S(step.workingVal, step.product, d);
+        hint2 = lang.hint2S(step.workingVal, step.product, step.remainder);
+      } else if (step.phase === 'B') {
+        prompt = lang.promptB(placeName, step.remainder);
+        hint1 = lang.hint1B(placeName, div);
+        hint2 = lang.hint2B(step.broughtDigit, step.workingVal);
+      }
+
+      if (step.includesFinalR) {
+        prompt += lang.promptFinalR(state.blueprint.finalRem);
+      }
+
+      return {
+        phaseName: lang.phases[step.phase],
+        placeName,
+        prompt,
+        hint1,
+        hint2
+      };
+    }
+
+    /*************************************************************************
+     * 4. WORKSHEET RENDERER (INLINE SVG + ALIGNED INTERACTIVE INPUT BOXES)
+     *************************************************************************/
+    function renderWorksheet() {
+      const stage = document.getElementById('worksheet-stage');
+      const bp = state.blueprint;
+      const { dividend, divisor, digits, n, finalRem, rows, cells, steps } = bp;
+      const divisorStr = String(divisor);
+      const lang = t();
+
+      const cellW = 54;
+      const rowH = 50;
+      const leftMargin = divisorStr.length * 24 + 44;
+      const rightMargin = finalRem > 0 ? 115 : 40;
+      const headerH = 32;
+      const quotientY = headerH + 34;
+      const bracketY = quotientY + 18;
+      const dividendY = bracketY + 38;
+
+      const svgW = Math.max(330, leftMargin + n * cellW + rightMargin);
+      const svgH = dividendY + rows.length * rowH + 28;
+
+      const colCenterX = (col) => leftMargin + col * cellW + cellW / 2;
+
+      const currentStep = steps[state.activeStepIdx] || null;
+      const activeCellSet = new Set(currentStep ? currentStep.cellIds : []);
+
+      let svg = [`<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" class="block" role="img" aria-label="Interactive long division grid for ${dividend} divided by ${divisor}">`];
+
+      // Place value columns
+      for (let col = 0; col < n; col++) {
+        const pMeta = PLACE_META[n - 1 - col] || PLACE_META[0];
+        const shortLabel = lang.places[pMeta.key].short;
+        const x = leftMargin + col * cellW;
+        svg.push(`
+          <rect x="${x + 3}" y="6" width="${cellW - 6}" height="${svgH - 12}" rx="10"
+                fill="${pMeta.bg}" stroke="${pMeta.border}" stroke-width="1.2" opacity="0.85" />
+          <text x="${colCenterX(col)}" y="24" text-anchor="middle"
+                font-family="Fredoka, Inter, sans-serif" font-size="13" font-weight="700" fill="${pMeta.color}">
+            ${shortLabel}
+          </text>
+        `);
+      }
+
+      // Divisor
+      svg.push(`
+        <text x="${leftMargin - 16}" y="${dividendY}" text-anchor="end"
+              font-family="Inter, sans-serif" font-size="27" font-weight="800" fill="#1e293b">
+          ${divisor}
+        </text>
+      `);
+
+      // Long Division Bracket
+      const bStartX = leftMargin - 5;
+      const bEndX = leftMargin + n * cellW + 5;
+      svg.push(`
+        <path d="M ${bStartX} ${bracketY + 42} Q ${bStartX + 9} ${bracketY + 21} ${bStartX} ${bracketY} L ${bEndX} ${bracketY}"
+              fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+      `);
+
+      // Dividend digits
+      for (let col = 0; col < n; col++) {
+        const pMeta = PLACE_META[n - 1 - col] || PLACE_META[0];
+        svg.push(`
+          <text x="${colCenterX(col)}" y="${dividendY}" text-anchor="middle"
+                font-family="Inter, sans-serif" font-size="27" font-weight="800" fill="${pMeta.color}">
+            ${digits[col]}
+          </text>
+        `);
+      }
+
+      // Final "R" / "餘" label next to quotient if remainder > 0
+      if (finalRem > 0) {
+        const rLabelX = bEndX + 18;
+        svg.push(`
+          <text x="${rLabelX}" y="${quotientY + 2}" text-anchor="middle"
+                font-family="Fredoka, Inter, sans-serif" font-size="19" font-weight="700" fill="#d97706">
+            ${lang.places.Remainder.short}
+          </text>
+        `);
+      }
+
+      // Row decorations
+      rows.forEach((row, rIdx) => {
+        const rowY = dividendY + (rIdx + 1) * rowH;
+        if (row.type === 'product') {
+          const startCol = row.endCol - row.len + 1;
+          const minusX = leftMargin + Math.max(0, startCol) * cellW - 10;
+          svg.push(`
+            <text x="${minusX}" y="${rowY}" text-anchor="middle"
+                  font-family="Inter, sans-serif" font-size="23" font-weight="800" fill="#059669">
+              −
+            </text>
+          `);
+          const lineX1 = leftMargin + Math.max(0, startCol) * cellW - 2;
+          const lineX2 = leftMargin + (row.endCol + 1) * cellW - 2;
+          svg.push(`
+            <line x1="${lineX1}" y1="${rowY + 13}" x2="${lineX2}" y2="${rowY + 13}"
+                  stroke="#334155" stroke-width="2.5" stroke-linecap="round" />
+          `);
+        }
+
+        if (row.hasNextDigit) {
+          const bCol = row.endCol;
+          const arrowX = colCenterX(bCol);
+          const y1 = dividendY + 10;
+          const y2 = rowY - 26;
+          const showArrow = state.solved || state.checkStyle === 'ALL' || state.activeStepIdx >= steps.findIndex(s => s.bringDownRowIdx === rIdx && s.phase === 'B');
+          if (showArrow && y2 > y1 + 6) {
+            svg.push(`
+              <g opacity="0.85">
+                <line x1="${arrowX}" y1="${y1}" x2="${arrowX}" y2="${y2}"
+                      stroke="#9333ea" stroke-width="2.2" stroke-dasharray="4 4" />
+                <polygon points="${arrowX},${y2 + 5} ${arrowX - 5},${y2 - 3} ${arrowX + 5},${y2 - 3}"
+                         fill="#9333ea" />
+              </g>
+            `);
+          }
+        }
+      });
+
+      svg.push(`</svg>`);
+
+      // Build Aligned HTML Input Overlay Boxes
+      let inputsHtml = '';
+      cells.forEach((cell) => {
+        let cx, cy;
+        if (cell.kind === 'quotient') {
+          cx = colCenterX(cell.col);
+          cy = quotientY - 8;
+        } else if (cell.kind === 'finalR') {
+          cx = bEndX + 58;
+          cy = quotientY - 8;
+        } else {
+          cx = colCenterX(cell.col);
+          cy = dividendY + (cell.row + 1) * rowH - 8;
+        }
+
+        const boxW = cell.kind === 'finalR' ? Math.max(40, String(finalRem).length * 16 + 20) : 38;
+        const boxH = 38;
+        const leftPx = cx - boxW / 2;
+        const topPx = cy - boxH / 2;
+
+        const val = state.userValues[cell.id] || '';
+        const status = state.cellStatus[cell.id];
+        const isCurrentStepCell = !state.solved && state.checkStyle === 'STEP' && activeCellSet.has(cell.id);
+        const isFutureLocked = !state.solved && state.checkStyle === 'STEP' && cell.stepIdx > state.activeStepIdx;
+
+        let borderClass = 'border-slate-300 bg-white text-slate-800';
+        if (status === 'correct') {
+          borderClass = 'border-emerald-500 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-200';
+        } else if (status === 'wrong') {
+          borderClass = 'border-rose-500 bg-rose-50 text-rose-900 ring-2 ring-rose-200';
+        } else if (isCurrentStepCell) {
+          borderClass = 'border-indigo-500 bg-indigo-50/70 text-indigo-950 ring-2 ring-indigo-300 shadow-sm';
+        } else if (isFutureLocked) {
+          borderClass = 'border-slate-200 bg-slate-100/70 text-slate-400 cursor-not-allowed';
+        }
+
+        const maxLen = cell.kind === 'finalR' ? String(finalRem).length : 1;
+        const placeLabel = lang.places[cell.placeKey]?.name || '';
+
+        inputsHtml += `
+          <input
+            id="input_${cell.id}"
+            data-cell-id="${cell.id}"
+            type="text"
+            inputmode="numeric"
+            maxlength="${maxLen}"
+            value="${val}"
+            ${isFutureLocked ? 'disabled' : ''}
+            style="position:absolute; left:${leftPx}px; top:${topPx}px; width:${boxW}px; height:${boxH}px;"
+            class="digit-cell text-center font-sans text-xl font-extrabold rounded-xl border-2 focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-300 ${borderClass}"
+            oninput="handleCellInput('${cell.id}', this.value)"
+            onkeydown="handleCellKeyDown(event, '${cell.id}')"
+            aria-label="${placeLabel} ${cell.kind}"
+          />
+        `;
+      });
+
+      stage.style.width = `${svgW}px`;
+      stage.style.height = `${svgH}px`;
+      stage.innerHTML = svg.join('') + inputsHtml;
+    }
+
+    /*************************************************************************
+     * 5. INPUT HANDLING & SMART KEYBOARD NAVIGATION
+     *************************************************************************/
+    function handleCellInput(cellId, rawVal) {
+      const cleaned = rawVal.replace(/[^0-9]/g, '');
+      state.userValues[cellId] = cleaned;
+      // Clear previous error styling on edit
+      if (state.cellStatus[cellId] === 'wrong') {
+        state.cellStatus[cellId] = null;
+        const el = document.getElementById(`input_${cellId}`);
+        if (el) {
+          el.classList.remove('border-rose-500', 'bg-rose-50', 'text-rose-900', 'ring-2', 'ring-rose-200');
+          el.classList.add('border-indigo-500', 'bg-white');
+        }
+      }
+
+      // Auto-advance focus to next enabled box in current step or worksheet
+      const cell = state.blueprint.cells.find(c => c.id === cellId);
+      const maxLen = cell && cell.kind === 'finalR' ? String(state.blueprint.finalRem).length : 1;
+      if (cleaned.length >= maxLen) {
+        focusNextEditableCell(cellId);
+      }
+    }
+
+    function focusNextEditableCell(currentId) {
+      const cells = state.blueprint.cells;
+      const idx = cells.findIndex(c => c.id === currentId);
+      for (let i = idx + 1; i < cells.length; i++) {
+        const nextEl = document.getElementById(`input_${cells[i].id}`);
+        if (nextEl && !nextEl.disabled) {
+          nextEl.focus();
+          nextEl.select();
+          return;
+        }
+      }
+    }
+
+    function handleCellKeyDown(e, cellId) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (state.solved) {
+          handleNextAfterSolve();
+        } else if (state.checkStyle === 'STEP') {
+          checkCurrentStep();
+        } else {
+          checkFullWorksheet();
+        }
+      } else if (e.key === 'Backspace' && !state.userValues[cellId]) {
+        // Move to previous enabled box on empty backspace
+        const cells = state.blueprint.cells;
+        const idx = cells.findIndex(c => c.id === cellId);
+        for (let i = idx - 1; i >= 0; i--) {
+          const prevEl = document.getElementById(`input_${cells[i].id}`);
+          if (prevEl && !prevEl.disabled) {
+            prevEl.focus();
+            prevEl.select();
+            return;
+          }
+        }
+      }
+    }
+
+    function focusFirstActiveInput() {
+      setTimeout(() => {
+        const cells = state.blueprint.cells;
+        if (state.checkStyle === 'STEP') {
+          const step = state.blueprint.steps[state.activeStepIdx];
+          if (step && step.cellIds.length > 0) {
+            const firstIncomplete = step.cellIds.find(id => state.cellStatus[id] !== 'correct') || step.cellIds[0];
+            const el = document.getElementById(`input_${firstIncomplete}`);
+            if (el) { el.focus(); el.select(); }
+            return;
+          }
+        }
+        for (const c of cells) {
+          const el = document.getElementById(`input_${c.id}`);
+          if (el && !el.disabled && state.cellStatus[c.id] !== 'correct') {
+            el.focus();
+            el.select();
+            return;
+          }
+        }
+      }, 40);
+    }
+
+    /*************************************************************************
+     * 6. SELF-CHECK VALIDATION ENGINE (STEP-BY-STEP & FULL WORKSHEET)
+     *************************************************************************/
+    function checkCurrentStep() {
+      if (state.solved) return;
+      const bp = state.blueprint;
+      const step = bp.steps[state.activeStepIdx];
+      if (!step) return;
+      const lang = t();
+
+      let allStepCorrect = true;
+      let anyEmpty = false;
+
+      step.cellIds.forEach(id => {
+        const cell = bp.cells.find(c => c.id === id);
+        const val = (state.userValues[id] || '').trim();
+        if (!val) {
+          anyEmpty = true;
+          allStepCorrect = false;
+          state.cellStatus[id] = 'wrong';
+        } else if (val === cell.expected) {
+          state.cellStatus[id] = 'correct';
+        } else {
+          allStepCorrect = false;
+          state.cellStatus[id] = 'wrong';
+        }
+      });
+
+      renderWorksheet();
+
+      if (allStepCorrect) {
+        state.hintLevel = 0;
+        if (state.activeStepIdx < bp.steps.length - 1) {
+          state.activeStepIdx++;
+          renderWorksheet();
+          updateCoachPanel('STEP_SUCCESS', lang.stepSuccessBanner);
+          focusFirstActiveInput();
+        } else {
+          completeExercise(true);
+        }
+      } else {
+        recordMistakeAttempt();
+        if (anyEmpty) {
+          updateCoachPanel('WARN', lang.warnMsg(lang.phases[step.phase]));
+        } else {
+          const specificError = buildSmartErrorFeedback(step);
+          updateCoachPanel('ERROR', specificError);
+        }
+        focusFirstActiveInput();
+      }
+    }
+
+    function checkFullWorksheet() {
+      if (state.solved) return;
+      const bp = state.blueprint;
+      const lang = t();
+      let correctCount = 0;
+      let emptyCount = 0;
+
+      bp.cells.forEach(cell => {
+        const val = (state.userValues[cell.id] || '').trim();
+        if (!val) {
+          emptyCount++;
+          state.cellStatus[cell.id] = 'wrong';
+        } else if (val === cell.expected) {
+          correctCount++;
+          state.cellStatus[cell.id] = 'correct';
+        } else {
+          state.cellStatus[cell.id] = 'wrong';
+        }
+      });
+
+      renderWorksheet();
+
+      if (correctCount === bp.cells.length) {
+        completeExercise(true);
+      } else {
+        recordMistakeAttempt();
+        const firstWrongCell = bp.cells.find(c => state.cellStatus[c.id] === 'wrong');
+        const firstWrongStep = firstWrongCell ? bp.steps[firstWrongCell.stepIdx] : null;
+        let msg = lang.allProgressMsg(correctCount, bp.cells.length);
+        if (emptyCount > 0) {
+          msg += lang.allEmptyMsg;
+        }
+        if (firstWrongStep) {
+          msg += `<p>${buildSmartErrorFeedback(firstWrongStep)}</p>`;
+        }
+        updateCoachPanel('ERROR', msg);
+        focusFirstActiveInput();
+      }
+    }
+
+    function buildSmartErrorFeedback(step) {
+      const { phase, workingVal, qDigit, product, remainder } = step;
+      const d = state.divisor;
+      const lang = t();
+      if (phase === 'D') return lang.errD(workingVal, d);
+      if (phase === 'M') return lang.errM(qDigit, d);
+      if (phase === 'S') return lang.errS(workingVal, product, d);
+      if (phase === 'B') return lang.errB(state.dividend, remainder);
+      return lang.errGeneric;
+    }
+
+    function recordMistakeAttempt() {
+      state.streak = 0;
+      document.getElementById('stat-streak').textContent = state.streak;
+      if (state.activityMode === 'QUIZ' && state.quizResults[state.quizIndex]) {
+        state.quizResults[state.quizIndex].attempts++;
+      }
+    }
+
+    function completeExercise(earnedPoints) {
+      state.solved = true;
+      const bp = state.blueprint;
+      const lang = t();
+
+      bp.cells.forEach(c => {
+        state.userValues[c.id] = c.expected;
+        state.cellStatus[c.id] = 'correct';
+      });
+      renderWorksheet();
+
+      if (earnedPoints) {
+        state.score += 10;
+        state.streak += 1;
+        document.getElementById('stat-score').textContent = state.score;
+        document.getElementById('stat-streak').textContent = state.streak;
+      }
+
+      if (state.activityMode === 'QUIZ') {
+        const res = state.quizResults[state.quizIndex];
+        if (res) {
+          res.completed = true;
+          res.mastered = earnedPoints && res.attempts === 0;
+        }
+        renderQuizDots();
+      }
+
+      const verifyEq = bp.finalRem === 0
+        ? lang.verifyExact(bp.dividend, bp.divisor, bp.quotient)
+        : lang.verifyRem(bp.dividend, bp.divisor, bp.quotient, bp.finalRem);
+
+      updateCoachPanel('SOLVED', `
+        <p class="font-semibold text-emerald-900">${lang.solvedBody}</p>
+        ${verifyEq}
+      `);
+
+      renderVisualProofSVG(true);
+    }
+
+    function revealSolution() {
+      if (state.solved) return;
+      state.streak = 0;
+      document.getElementById('stat-streak').textContent = state.streak;
+      if (state.activityMode === 'QUIZ' && state.quizResults[state.quizIndex]) {
+        state.quizResults[state.quizIndex].attempts += 2;
+      }
+      completeExercise(false);
+    }
+
+    function requestHint() {
+      if (state.solved) return;
+      const bp = state.blueprint;
+      const lang = t();
+      const targetStep = state.checkStyle === 'STEP'
+        ? bp.steps[state.activeStepIdx]
+        : (bp.steps.find(s => s.cellIds.some(id => state.cellStatus[id] !== 'correct')) || bp.steps[0]);
+
+      state.hintLevel++;
+      const copy = getStepDynamicCopy(targetStep);
+      const hintText = state.hintLevel === 1 ? copy.hint1 : copy.hint2;
+      updateCoachPanel('HINT', `
+        <p class="font-semibold text-amber-900">${lang.hintHeader(copy.phaseName)}</p>
+        <p>${hintText}</p>
+      `);
+      focusFirstActiveInput();
+    }
+
+    function clearCurrentInputs() {
+      if (state.solved) return;
+      state.userValues = {};
+      state.cellStatus = {};
+      state.activeStepIdx = 0;
+      state.hintLevel = 0;
+      renderWorksheet();
+      updateCoachPanel('PROMPT', '');
+      focusFirstActiveInput();
+    }
+
+    /*************************************************************************
+     * 7. COACH PANEL, VISUAL SVG PROOF & TIMES TABLE HELPER
+     *************************************************************************/
+    function updateCoachPanel(statusType, extraHtml) {
+      state.coachStatus = statusType;
+      state.coachExtraHtml = extraHtml;
+
+      const bp = state.blueprint;
+      const lang = t();
+      const badge = document.getElementById('coach-badge');
+      const dmsbTag = document.getElementById('dmsb-tag');
+      const title = document.getElementById('coach-title');
+      const msg = document.getElementById('coach-message');
+      const nextWrap = document.getElementById('next-cta-wrapper');
+      const nextLabel = document.getElementById('next-cta-label');
+
+      const step = bp.steps[state.activeStepIdx] || bp.steps[bp.steps.length - 1];
+      const copy = getStepDynamicCopy(step);
+
+      if (statusType === 'SOLVED') {
+        badge.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800';
+        badge.textContent = lang.solvedBadge;
+        dmsbTag.textContent = lang.verifiedTag;
+        title.textContent = lang.solvedTitle;
+        const verifyEq = bp.finalRem === 0
+          ? lang.verifyExact(bp.dividend, bp.divisor, bp.quotient)
+          : lang.verifyRem(bp.dividend, bp.divisor, bp.quotient, bp.finalRem);
+        msg.innerHTML = `<p class="font-semibold text-emerald-900">${lang.solvedBody}</p>${verifyEq}`;
+        nextWrap.classList.remove('hidden');
+        if (state.activityMode === 'QUIZ') {
+          nextLabel.textContent = state.quizIndex < 4 ? lang.nextQuizQ : lang.viewQuizReport;
+        } else {
+          nextLabel.textContent = lang.nextExerciseBtn;
+        }
+      } else {
+        nextWrap.classList.add('hidden');
+        const stepPrompt = state.checkStyle === 'STEP'
+          ? `<p>${copy.prompt}</p>`
+          : `<p>${lang.solveWholePrompt}</p>`;
+
+        if (statusType === 'ERROR') {
+          badge.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800';
+          badge.textContent = lang.errBadge;
+          title.textContent = lang.errTitle;
+          msg.innerHTML = `${extraHtml}${state.checkStyle === 'STEP' ? `<div class="pt-1 text-slate-600">${copy.prompt}</div>` : ''}`;
+        } else if (statusType === 'WARN') {
+          badge.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800';
+          badge.textContent = lang.warnBadge;
+          title.textContent = lang.warnTitle;
+          msg.innerHTML = extraHtml;
+        } else if (statusType === 'HINT') {
+          badge.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900';
+          badge.textContent = lang.hintBadge;
+          title.textContent = lang.hintTitle;
+          msg.innerHTML = extraHtml;
+        } else if (statusType === 'STEP_SUCCESS') {
+          badge.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800';
+          badge.textContent = lang.stepSuccessBadge;
+          dmsbTag.textContent = lang.stepOf(state.activeStepIdx + 1, bp.steps.length);
+          title.textContent = `${copy.phaseName}（${copy.placeName}）`;
+          msg.innerHTML = `<p class="text-emerald-700 font-semibold">${lang.stepSuccessBanner}</p>${stepPrompt}`;
+        } else {
+          badge.className = 'text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800';
+          badge.textContent = state.checkStyle === 'STEP' ? lang.stepOf(state.activeStepIdx + 1, bp.steps.length) : lang.fullWorksheetBadge;
+          dmsbTag.textContent = state.checkStyle === 'STEP' ? lang.phaseStep(step.phase, copy.phaseName) : lang.selfCheckModeTag;
+          title.textContent = state.checkStyle === 'STEP' ? `${copy.phaseName}（${copy.placeName}）` : lang.solveWholeTitle;
+          msg.innerHTML = stepPrompt;
+        }
+      }
+
+      typesetMath([msg]);
+    }
+
+    function renderVisualProofSVG(isSolved) {
+      const container = document.getElementById('svg-visual-proof');
+      const { dividend, divisor, quotient, finalRem } = state.blueprint;
+      const lang = t();
+      const w = 400;
+      const h = 142;
+      let svg = [`<svg viewBox="0 0 ${w} ${h}" class="w-full h-auto max-w-[400px]">`];
+
+      if (!isSolved) {
+        const th = Math.floor(dividend / 1000);
+        const hun = Math.floor((dividend % 1000) / 100);
+        const ten = Math.floor((dividend % 100) / 10);
+        const one = dividend % 10;
+
+        svg.push(`
+          <text x="10" y="18" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#334155">
+            ${lang.svgBreakdownTitle(dividend, divisor)}
+          </text>
+        `);
+
+        const blocks = [
+          { label: `${th} ${lang.places.Th.short}`, count: th, color: '#e11d48', fill: '#ffe4e6' },
+          { label: `${hun} ${lang.places.H.short}`, count: hun, color: '#d97706', fill: '#fef3c7' },
+          { label: `${ten} ${lang.places.T.short}`, count: ten, color: '#059669', fill: '#d1fae5' },
+          { label: `${one} ${lang.places.O.short}`, count: one, color: '#2563eb', fill: '#dbeafe' }
+        ];
+
+        blocks.forEach((b, idx) => {
+          const bx = 10 + idx * 97;
+          svg.push(`
+            <rect x="${bx}" y="30" width="89" height="96" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+            <text x="${bx + 44.5}" y="116" text-anchor="middle" font-family="Fredoka, Inter, sans-serif" font-size="12" font-weight="700" fill="${b.color}">
+              ${b.label}
+            </text>
+          `);
+          const drawN = Math.min(b.count, 9);
+          for (let k = 0; k < drawN; k++) {
+            const dx = bx + 15 + (k % 3) * 21;
+            const dy = 40 + Math.floor(k / 3) * 20;
+            svg.push(`<rect x="${dx}" y="${dy}" width="15" height="15" rx="3" fill="${b.fill}" stroke="${b.color}" stroke-width="1.4" />`);
+          }
+          if (b.count === 0) {
+            svg.push(`<text x="${bx + 44.5}" y="75" text-anchor="middle" font-size="11" fill="#94a3b8">0</text>`);
+          }
+        });
+      } else {
+        svg.push(`
+          <text x="10" y="18" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#065f46">
+            ${lang.svgProofTitle(divisor, quotient, finalRem, dividend)}
+          </text>
+        `);
+
+        const showGroups = Math.min(divisor, 6);
+        const totalBoxes = showGroups + (finalRem > 0 ? 1 : 0);
+        const boxW = Math.floor((w - 20) / totalBoxes) - 6;
+
+        for (let g = 0; g < showGroups; g++) {
+          const gx = 10 + g * (boxW + 6);
+          svg.push(`
+            <rect x="${gx}" y="30" width="${boxW}" height="96" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8" />
+            <text x="${gx + boxW / 2}" y="68" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="16" font-weight="700" fill="#047857">
+              ${quotient}
+            </text>
+            <text x="${gx + boxW / 2}" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#065f46">
+              ${divisor > 6 && g === showGroups - 1 ? `...${lang.svgGrp(divisor)}` : lang.svgGrp(g + 1)}
+            </text>
+          `);
+        }
+
+        if (finalRem > 0) {
+          const rx = 10 + showGroups * (boxW + 6);
+          svg.push(`
+            <rect x="${rx}" y="30" width="${boxW}" height="96" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 3" />
+            <text x="${rx + boxW / 2}" y="68" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="16" font-weight="700" fill="#b45309">
+              +${finalRem}
+            </text>
+            <text x="${rx + boxW / 2}" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#92400e">
+              ${lang.svgRem}
+            </text>
+          `);
+        }
+      }
+
+      svg.push(`</svg>`);
+      container.innerHTML = svg.join('');
+    }
+
+    function renderTimesTableHelper() {
+      const d = state.divisor;
+      document.getElementById('helper-heading').textContent = t().helperTitle(d);
+      const grid = document.getElementById('times-table-grid');
+      let html = '';
+      for (let m = 1; m <= 9; m++) {
+        html += `
+          <div class="px-2 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-center font-medium text-slate-700">
+            $${d} \\times ${m} = ${d * m}$
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+      typesetMath([grid]);
+    }
+
+    function toggleTimesTable() {
+      state.helperOpen = !state.helperOpen;
+      document.getElementById('helper-body').classList.toggle('hidden', !state.helperOpen);
+      document.getElementById('helper-toggle-text').textContent = state.helperOpen ? t().helperHide : t().helperShow;
+    }
+
+    function typesetMath(elements) {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetClear(elements);
+        window.MathJax.typesetPromise(elements).catch(() => {});
+      }
+    }
+
+    /*************************************************************************
+     * 8. BILINGUAL UI SYNC, GRADE, EXERCISE & 5-QUESTION QUIZ CONTROLLERS
+     *************************************************************************/
+    function toggleLanguage() {
+      state.lang = state.lang === 'EN' ? 'CHI' : 'EN';
+      applyLanguageUI();
+    }
+
+    function applyLanguageUI() {
+      const lang = t();
+      document.documentElement.lang = state.lang === 'CHI' ? 'zh-Hant' : 'en';
+
+      // Header & Navigation
+      document.getElementById('app-title').textContent = lang.appTitle;
+      document.getElementById('app-subtitle').textContent = lang.appSubtitle;
+      document.getElementById('btn-grade-P2').textContent = lang.gradeP2;
+      document.getElementById('btn-grade-P3').textContent = lang.gradeP3;
+      document.getElementById('btn-grade-P4').textContent = lang.gradeP4;
+      document.getElementById('btn-grade-MIX').textContent = lang.gradeMIX;
+      document.getElementById('btn-activity-PRACTICE').textContent = lang.freePractice;
+      document.getElementById('quiz-mode-label').textContent = lang.quizMode;
+
+      // Highlight active language inside CHI/ENG button
+      const langBtnLabel = document.getElementById('lang-toggle-label');
+      if (state.lang === 'CHI') {
+        langBtnLabel.innerHTML = `<span class="text-amber-300 underline decoration-2 underline-offset-4">中</span> / <span class="opacity-70">ENG</span>`;
+      } else {
+        langBtnLabel.innerHTML = `<span class="opacity-70">中</span> / <span class="text-amber-300 underline decoration-2 underline-offset-4">ENG</span>`;
+      }
+
+      // Sub-bar & Stats
+      document.getElementById('level-tag').textContent = lang.gradeTags[state.grade];
+      document.getElementById('quiz-bar-label').textContent = lang.quizBarLabel;
+      document.getElementById('score-label').textContent = lang.score;
+      document.getElementById('streak-label').textContent = lang.streak;
+      document.getElementById('new-problem-label').textContent = state.activityMode === 'QUIZ' ? lang.restartQuiz : lang.newExercise;
+
+      // Worksheet Labels & Buttons
+      document.getElementById('solve-check-label').textContent = lang.solveCheck;
+      document.getElementById('checkstyle-caption').textContent = lang.checkStyleCaption;
+      document.getElementById('btn-checkstyle-STEP').textContent = lang.stepCheck;
+      document.getElementById('btn-checkstyle-ALL').textContent = lang.allCheck;
+      document.getElementById('type-digit-hint').textContent = lang.typeDigitHint;
+      document.getElementById('legend-th').textContent = lang.places.Th.short;
+      document.getElementById('legend-h').textContent = lang.places.H.short;
+      document.getElementById('legend-t').textContent = lang.places.T.short;
+      document.getElementById('legend-o').textContent = lang.places.O.short;
+
+      document.getElementById('btn-clear-boxes').textContent = lang.clearBoxes;
+      document.getElementById('btn-hint-label').textContent = lang.hint;
+      document.getElementById('btn-show-solution').textContent = lang.showSolution;
+      document.getElementById('btn-check-step').textContent = lang.checkStepBtn;
+      document.getElementById('btn-check-all').textContent = lang.checkAllBtn;
+
+      // Right Column Cards & Quiz Summary
+      document.getElementById('visual-proof-heading').textContent = lang.visualProofHeading;
+      document.getElementById('live-model-tag').textContent = lang.liveModel;
+      document.getElementById('helper-toggle-text').textContent = state.helperOpen ? lang.helperHide : lang.helperShow;
+      document.getElementById('quiz-summary-title').textContent = lang.quizSummaryTitle;
+      document.getElementById('btn-restart-quiz-report').textContent = lang.restartQuizBtn;
+
+      // Re-render dynamic SVG, helper, coach panel, and quiz summary if open
+      if (state.blueprint) {
+        renderWorksheet();
+        renderVisualProofSVG(state.solved);
+        renderTimesTableHelper();
+        updateCoachPanel(state.coachStatus, state.coachExtraHtml);
+      }
+      if (!document.getElementById('quiz-summary-card').classList.contains('hidden')) {
+        showQuizSummaryReport();
+      }
+    }
+
+    function loadProblem(dividend, divisor) {
+      state.dividend = dividend;
+      state.divisor = divisor;
+      state.blueprint = buildDivisionBlueprint(dividend, divisor);
+      state.userValues = {};
+      state.cellStatus = {};
+      state.activeStepIdx = 0;
+      state.solved = false;
+      state.hintLevel = 0;
+
+      document.getElementById('quiz-summary-card').classList.add('hidden');
+      const headerEl = document.getElementById('problem-display-math');
+      headerEl.innerHTML = `$$${dividend} \\div ${divisor}$$`;
+      typesetMath([headerEl]);
+
+      renderWorksheet();
+      renderVisualProofSVG(false);
+      renderTimesTableHelper();
+      updateCoachPanel('PROMPT', '');
+      focusFirstActiveInput();
+    }
+
+    function generateNewExercise() {
+      if (state.activityMode === 'QUIZ') {
+        startNewQuiz();
+        return;
+      }
+      const { dividend, divisor } = GRADE_INFO[state.grade].generate();
+      loadProblem(dividend, divisor);
+    }
+
+    function setGrade(grade) {
+      state.grade = grade;
+      document.querySelectorAll('.grade-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-indigo-700', 'shadow-sm');
+        btn.classList.add('text-slate-600');
+      });
+      const activeBtn = document.getElementById(`btn-grade-${grade}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-white', 'text-indigo-700', 'shadow-sm');
+        activeBtn.classList.remove('text-slate-600');
+      }
+      document.getElementById('level-tag').textContent = t().gradeTags[grade];
+
+      if (state.activityMode === 'QUIZ') {
+        startNewQuiz();
+      } else {
+        generateNewExercise();
+      }
+    }
+
+    function setCheckStyle(style) {
+      state.checkStyle = style;
+      const stepBtn = document.getElementById('btn-checkstyle-STEP');
+      const allBtn = document.getElementById('btn-checkstyle-ALL');
+      if (style === 'STEP') {
+        stepBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white text-emerald-700 shadow-sm';
+        allBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        document.getElementById('btn-check-step').classList.remove('hidden');
+      } else {
+        allBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-white text-emerald-700 shadow-sm';
+        stepBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-600 hover:text-slate-900';
+        document.getElementById('btn-check-step').classList.add('hidden');
+      }
+      renderWorksheet();
+      updateCoachPanel('PROMPT', '');
+      focusFirstActiveInput();
+    }
+
+    function setActivityMode(mode) {
+      state.activityMode = mode;
+      const pracBtn = document.getElementById('btn-activity-PRACTICE');
+      const quizBtn = document.getElementById('btn-activity-QUIZ');
+      const quizBar = document.getElementById('quiz-progress-bar');
+      const newLabel = document.getElementById('new-problem-label');
+
+      if (mode === 'QUIZ') {
+        quizBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm flex items-center gap-1.5';
+        pracBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-indigo-800 hover:bg-indigo-100';
+        quizBar.classList.remove('hidden');
+        newLabel.textContent = t().restartQuiz;
+        startNewQuiz();
+      } else {
+        pracBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+        quizBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-indigo-800 hover:bg-indigo-100 flex items-center gap-1.5';
+        quizBar.classList.add('hidden');
+        newLabel.textContent = t().newExercise;
+        generateNewExercise();
+      }
+    }
+
+    function startNewQuiz() {
+      state.quizQuestions = [];
+      state.quizResults = [];
+      state.quizIndex = 0;
+      for (let i = 0; i < 5; i++) {
+        const q = GRADE_INFO[state.grade].generate();
+        state.quizQuestions.push(q);
+        state.quizResults.push({
+          dividend: q.dividend,
+          divisor: q.divisor,
+          attempts: 0,
+          completed: false,
+          mastered: false
+        });
+      }
+      renderQuizDots();
+      const first = state.quizQuestions[0];
+      loadProblem(first.dividend, first.divisor);
+    }
+
+    function renderQuizDots() {
+      const container = document.getElementById('quiz-dots');
+      container.innerHTML = state.quizResults.map((r, idx) => {
+        let cls = 'bg-white border-indigo-300 text-indigo-700';
+        if (r.completed) {
+          cls = r.mastered
+            ? 'bg-emerald-500 border-emerald-600 text-white'
+            : 'bg-amber-400 border-amber-500 text-white';
+        } else if (idx === state.quizIndex) {
+          cls = 'bg-indigo-600 border-indigo-700 text-white ring-2 ring-indigo-300';
+        }
+        return `<span class="w-6 h-6 rounded-full border text-xs font-bold flex items-center justify-center ${cls}">${idx + 1}</span>`;
+      }).join('');
+    }
+
+    function handleNextAfterSolve() {
+      if (state.activityMode === 'QUIZ') {
+        if (state.quizIndex < 4) {
+          state.quizIndex++;
+          renderQuizDots();
+          const nextQ = state.quizQuestions[state.quizIndex];
+          loadProblem(nextQ.dividend, nextQ.divisor);
+        } else {
+          showQuizSummaryReport();
+        }
+      } else {
+        generateNewExercise();
+      }
+    }
+
+    function showQuizSummaryReport() {
+      const card = document.getElementById('quiz-summary-card');
+      const list = document.getElementById('quiz-report-list');
+      const badge = document.getElementById('quiz-final-badge');
+      const lang = t();
+      const masteredCount = state.quizResults.filter(r => r.mastered).length;
+
+      badge.textContent = lang.masteredBadge(masteredCount);
+      list.innerHTML = state.quizResults.map((r, idx) => {
+        const q = Math.floor(r.dividend / r.divisor);
+        const rem = r.dividend % r.divisor;
+        const remText = state.lang === 'CHI' ? '\\text{ 餘 }' : '\\text{ R }';
+        const ansStr = rem === 0 ? `${q}` : `${q}${remText}${rem}`;
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${
+            r.mastered ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'
+          }">
+            <div class="font-semibold text-slate-800">
+              Q${idx + 1}: $${r.dividend} \\div ${r.divisor} = ${ansStr}$
+            </div>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg ${
+              r.mastered ? 'bg-emerald-200 text-emerald-900' : 'bg-amber-200 text-amber-900'
+            }">
+              ${r.mastered ? lang.masteredTag : lang.reviewTag}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      card.classList.remove('hidden');
+      typesetMath([list]);
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLanguageUI();
+      setGrade('P2');
+    });
+  </script>
+</body>
+</html>
